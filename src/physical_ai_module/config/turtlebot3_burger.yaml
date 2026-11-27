@@ -1,0 +1,38 @@
+# TurtleBot3 Burger 用（室内の動作確認）。LDS-01（5 Hz、0.12〜3.5 m）、最高 0.22 m/s。
+/**:
+  ros__parameters:
+    base_frame: base_footprint
+    robot_length: 0.20           # 前端 +0.09 m、後端 -0.11 m（base_footprint = 車軸の中心）
+    robot_width: 0.21
+    robot_center_x: -0.01
+    use_camera: false
+    # この機体の LDS-01 は 180° 回って付いている（2026-11-27 実測: 5 cm 下がる・9° 回る試験で確認。左右の反転は無し）。
+    # TF（turtlebot3 の URDF）は回っていない前提なので、取り付け位置をここで直接与える: x y z roll pitch yaw
+    scan_pose: "-0.032 0.0 0.172 0.0 0.0 3.14159"
+    use_cloud: false
+    max_range: 3.5
+    scan_timeout: 0.6            # LDS-01 は 5 Hz
+    max_speed: 0.20
+    slow_speed: 0.08
+    avoid_speed: 0.12
+    max_yaw_rate: 0.6           # 0.9 だと低速では急に曲がりすぎた（実機 11/27: ポール横で左へ 56° 向いた）
+    accel: 0.4
+    brake: 1.5
+    margin: 0.10
+    moving_margin: 0.20
+    person_margin: 0.30
+    stop_distance: 0.12
+    min_lookahead: 0.8
+    max_avoid_offset: 0.8        # 室内なので横へのずれは 0.8 m まで
+    free_lookahead: 1.5
+    passage_beyond: 0.4
+    dead_end_gap: 0.25           # 行き止まりでは前の物まで 0.25 m で止まる
+    follow_gap: 0.6
+    person_slow_radius: 1.2
+    track_max_radius: 0.5
+    # 追跡: LDS-01 は 5 Hz で点もまばらなので、対応付けの範囲を狭くし「動いている」の判定を厳しくする
+    # （0.8 m だと止まっているポールが 1 m 先の別の物と入れ替わり、2 m/s で動いていると誤った）
+    track_gate: 0.3
+    track_moving_speed: 0.30
+    track_min_disp: 0.15
+    track_min_hits: 5

@@ -1,0 +1,61 @@
+# 評価用のシナリオ。幅 5 m・長さ約 100 m の直線の歩道を x 方向に進み、途中で 6 つの場面に出会う。
+# 経路追従（route_follower）は y=0 の線をたどるだけで、障害物のことは何も知らない。
+# 「進む・止まる・回避」はすべて Physical AI モジュールが決める。
+#
+# entities:
+#   type      cone | person | robot
+#   pose      [x, y, yaw]（初期位置）
+#   path      [[x, y], ...] 動く物の通り道（無ければ止まったまま）
+#   speed     動く速さ [m/s]
+#   trigger_x 自分のロボットがこの x を越えたら動き出す
+#   expect    評価: window [x0, x1] の間に must の状態がすべて現れ、must_not の状態が一度も現れないこと
+course:
+  length: 102.0
+  half_width: 2.5
+  goal_x: 96.0
+  speed: 0.8            # 経路追従の速さ [m/s]
+  timeout_s: 420.0
+
+entities:
+  - name: cone_a                      # 1. 止まっている物（コーン）→ 避ける
+    type: cone
+    pose: [10.0, 0.1, 0.0]
+    expect: {window: [5.0, 13.0], must: [AVOID], must_not: []}
+
+  - name: ped_cross                   # 2. 横断する歩行者 → 止まって譲る
+    type: person
+    pose: [22.0, -2.2, 1.5708]
+    path: [[22.0, 2.2]]
+    speed: 0.7
+    trigger_x: 19.6
+    expect: {window: [16.0, 22.5], must: [STOP], must_not: []}
+
+  - name: robot_lane                  # 3. 隣の車線ですれ違うロボット → 止まらない
+    type: robot
+    pose: [44.0, 1.7, 3.1416]
+    path: [[24.0, 1.7]]
+    speed: 0.6
+    trigger_x: 28.0
+    expect: {window: [29.0, 40.0], must: [], must_not: [STOP]}
+
+  - name: robot_head                  # 4. 正面から来て道の真ん中で止まるロボット → 譲る → 避ける
+    #   （相手もこちらの手前 3 m ほどで止まる想定。相手が止まらず突っ込んでくる場合は対象外）
+    type: robot
+    pose: [60.0, 0.0, 3.1416]
+    path: [[53.5, 0.0]]
+    speed: 0.5
+    trigger_x: 42.0
+    expect: {window: [43.0, 56.0], must: [STOP, AVOID], must_not: []}
+
+  - name: ped_stand                   # 5. 道の真ん中で立ち止まっている人 → 待つ → 避ける（人用の広い余裕）
+    type: person
+    pose: [66.0, 0.0, 3.1416]
+    expect: {window: [60.0, 68.0], must: [STOP, AVOID], must_not: []}
+
+  - name: robot_lead                  # 6. 前を同じ向きにゆっくり進むロボット → ついて行く → 追い越す
+    type: robot
+    pose: [77.0, 0.0, 0.0]
+    path: [[100.0, 0.0]]
+    speed: 0.3
+    trigger_x: 70.0
+    expect: {window: [71.0, 96.0], must: [SLOW, AVOID], must_not: []}

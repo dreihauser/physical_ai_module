@@ -1,0 +1,58 @@
+# Physical AI モジュールの設定（既定値）。機体に合わせて変えるのは主に「機体」「センサー」の欄。
+/**:
+  ros__parameters:
+    # ---- 機体（base_frame で見た車体の長方形）
+    base_frame: base_footprint
+    robot_length: 0.37
+    robot_width: 0.45
+    robot_center_x: 0.0          # base 原点から車体中心までの前方向のずれ [m]
+
+    # ---- センサー
+    use_cloud: false             # 3D LiDAR（PointCloud2）も使う
+    use_camera: true             # カメラで人・自転車などを見分ける（モデルが無ければ LiDAR だけで動く）
+    use_odom: true
+    image_transport: raw         # raw: sensor_msgs/Image、compressed: sensor_msgs/CompressedImage
+    camera_hfov: 1.2             # camera_info が来ないときに使う水平画角 [rad]
+    cloud_z_min: 0.10            # 3D 点群で障害物とみなす高さ（base_frame 基準）[m]
+    cloud_z_max: 0.90
+    max_range: 10.0
+    # TF が出ていない構成向け。"x y z roll pitch yaw"（base_frame から見たセンサーの位置）。空なら TF を使う
+    scan_pose: ''
+    cloud_pose: ''
+    camera_pose: ''
+    model_path: ''               # 空ならパッケージ同梱の models/yolox_tiny.onnx
+    det_score: 0.35
+    det_threads: 2
+
+    # ---- 速度
+    max_speed: 1.0               # 出力の上限（上位の指令より速くはしない）
+    slow_speed: 0.30
+    avoid_speed: 0.40
+    max_yaw_rate: 1.0
+    accel: 0.8
+    brake: 2.5
+
+    # ---- 余裕
+    margin: 0.12                 # 止まっている物
+    moving_margin: 0.30          # 動いている物
+    person_margin: 0.40          # 人・自転車・動物
+    stop_distance: 0.30          # 前端からこの距離に物があれば即停止
+
+    # ---- 判断
+    horizon: 3.0                 # 何秒先までぶつかるかを調べるか
+    go_clear_time: 0.6
+    static_avoid_delay: 0.3
+    wait_timeout: 5.0            # 立ち止まった人を待つ時間。過ぎたら避けて通る
+    person_slow_radius: 2.5
+    follow_gap: 1.5
+    overtake_after: 8.0
+    overtake_max_speed: 0.5
+    max_avoid_offset: 1.5        # 避けるときに元の進路から横へずれてよい距離 [m]
+
+    # ---- 動作
+    control_rate: 20.0
+    scan_timeout: 0.5            # LiDAR がこれだけ途切れたら止まる
+    cmd_timeout: 0.5             # 上位の指令がこれだけ途切れたら止まる
+    bypass: false                # true: 判断せず指令をそのまま流す（比較用）
+    publish_markers: true
+    publish_debug_image: false

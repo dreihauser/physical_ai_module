@@ -1,0 +1,10 @@
+# シミュレーションの新機体（pam_robot = tc_robot と同じ形）向けの上書き。
+/**:
+  ros__parameters:
+    base_frame: base_footprint
+    robot_length: 0.37
+    robot_width: 0.45
+    publish_debug_image: true
+    # 3D LiDAR は上面 0.66 m・垂直 ±15° なので近くの低い物は見えない。2D LiDAR と合わせて使う
+    cloud_z_min: 0.12
+    cloud_z_max: 0.90

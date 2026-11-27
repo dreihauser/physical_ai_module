@@ -1,0 +1,7 @@
+results/
+src/physical_ai_module/models/*.onnx
+__pycache__/
+build/
+install/
+log/
+src/pam_sim/models/*_person/
